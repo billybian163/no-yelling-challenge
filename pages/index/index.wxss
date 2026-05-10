@@ -1,0 +1,521 @@
+/* 主页样式 */
+
+/* 头部 */
+.header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  margin-bottom: 32rpx;
+  padding-top: 12rpx;
+}
+
+.header-left {
+  display: flex;
+  flex-direction: column;
+}
+
+.header-title {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #3d2e1f;
+  line-height: 1.2;
+}
+
+.header-sub {
+  font-size: 26rpx;
+  color: #8c7e72;
+  margin-top: 4rpx;
+}
+
+.header-emoji {
+  font-size: 60rpx;
+}
+
+/* 欢迎卡片 */
+.welcome-card {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 36rpx;
+}
+
+.welcome-emoji {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+/* 连续天数卡片 */
+.streak-card {
+  background: linear-gradient(135deg, #e8a838, #d4922e);
+  border-radius: 24rpx;
+  padding: 36rpx;
+  margin-bottom: 24rpx;
+  color: #3d2e1f;
+  box-shadow: 0 12rpx 36rpx -6rpx rgba(232, 168, 56, 0.35);
+  position: relative;
+  overflow: hidden;
+}
+
+.streak-card.streak-complete {
+  background: linear-gradient(135deg, #4a8c6f, #3d7a60);
+  box-shadow: 0 12rpx 36rpx -6rpx rgba(74, 140, 111, 0.35);
+  color: #ffffff;
+}
+
+.streak-card.streak-complete .streak-label,
+.streak-card.streak-complete .streak-value,
+.streak-card.streak-complete .streak-total,
+.streak-card.streak-complete .streak-hint {
+  color: #ffffff;
+}
+
+.streak-header {
+  display: flex;
+  align-items: center;
+  gap: 12rpx;
+  margin-bottom: 12rpx;
+}
+
+.streak-icon {
+  font-size: 36rpx;
+}
+
+.streak-label {
+  font-size: 26rpx;
+  font-weight: 500;
+  opacity: 0.85;
+}
+
+.streak-numbers {
+  display: flex;
+  align-items: baseline;
+  gap: 8rpx;
+  margin-bottom: 20rpx;
+}
+
+.streak-value {
+  font-size: 88rpx;
+  font-weight: 700;
+  line-height: 1;
+}
+
+.streak-total {
+  font-size: 30rpx;
+  opacity: 0.7;
+}
+
+.progress-bar {
+  height: 10rpx;
+  border-radius: 10rpx;
+  background: rgba(61, 46, 31, 0.15);
+  overflow: hidden;
+}
+
+.streak-complete .progress-bar {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.progress-fill {
+  height: 100%;
+  border-radius: 10rpx;
+  background: rgba(255, 255, 255, 0.75);
+  transition: width 0.6s ease-out;
+}
+
+.streak-hint {
+  font-size: 22rpx;
+  opacity: 0.7;
+  margin-top: 10rpx;
+}
+
+/* 打卡完成状态 */
+.done-emoji {
+  font-size: 72rpx;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.edit-btn {
+  display: inline-block;
+  padding: 8rpx 24rpx;
+  border-radius: 24rpx;
+  background: rgba(140, 126, 114, 0.08);
+  margin-top: 8rpx;
+}
+
+/* 打卡选择按钮 */
+.choice-row {
+  display: flex;
+  gap: 24rpx;
+}
+
+.choice-btn {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+  padding: 36rpx 20rpx;
+  border-radius: 20rpx;
+  border: 3rpx solid transparent;
+  transition: all 0.3s;
+}
+
+.choice-calm {
+  background: rgba(74, 140, 111, 0.06);
+}
+
+.choice-calm:active {
+  border-color: #4a8c6f;
+  background: rgba(74, 140, 111, 0.12);
+}
+
+.choice-yelled {
+  background: rgba(230, 126, 86, 0.06);
+}
+
+.choice-yelled:active {
+  border-color: #e67e56;
+  background: rgba(230, 126, 86, 0.12);
+}
+
+.choice-icon {
+  width: 96rpx;
+  height: 96rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 48rpx;
+}
+
+.choice-icon-calm {
+  background: rgba(74, 140, 111, 0.12);
+}
+
+.choice-icon-yelled {
+  background: rgba(230, 126, 86, 0.12);
+}
+
+/* 确认弹窗 */
+.confirm-card {
+  animation: scaleIn 0.3s ease-out;
+}
+
+@keyframes scaleIn {
+  from {
+    opacity: 0;
+    transform: scale(0.95);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+.close-btn {
+  width: 48rpx;
+  height: 48rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: #8c7e72;
+  font-size: 32rpx;
+}
+
+.confirm-emoji {
+  font-size: 80rpx;
+  display: block;
+  margin-bottom: 16rpx;
+}
+
+.note-toggle {
+  text-align: center;
+  padding: 16rpx 0;
+  margin-bottom: 20rpx;
+}
+
+.note-input {
+  width: 100%;
+  padding: 20rpx;
+  border-radius: 16rpx;
+  background: #f7f3ef;
+  border: 2rpx solid #e8e0d8;
+  font-size: 26rpx;
+  margin-bottom: 24rpx;
+  box-sizing: border-box;
+  min-height: 120rpx;
+}
+
+.confirm-btns {
+  display: flex;
+  gap: 20rpx;
+}
+
+.btn {
+  flex: 1;
+  height: 80rpx;
+  border-radius: 16rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 28rpx;
+  font-weight: 500;
+}
+
+.btn-outline {
+  background: transparent;
+  border: 2rpx solid #d4ccc4;
+  color: #6b5f54;
+}
+
+.btn-success {
+  background: #4a8c6f;
+  color: #ffffff;
+}
+
+.btn-warm {
+  background: #e67e56;
+  color: #ffffff;
+}
+
+/* 每日名言 */
+.quote-card {
+  background: linear-gradient(145deg, #f0eaf5, #ece6f0);
+}
+
+/* 打卡后专属鼓励名言 */
+.checkin-quote-card {
+  padding: 32rpx 36rpx;
+  border-radius: 24rpx;
+  margin-bottom: 24rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+.checkin-quote-calm {
+  background: linear-gradient(135deg, #e8f5ee, #d4eddf);
+  box-shadow: 0 6rpx 24rpx -4rpx rgba(74, 140, 111, 0.15);
+}
+
+.checkin-quote-yelled {
+  background: linear-gradient(135deg, #fef3ee, #fde8dd);
+  box-shadow: 0 6rpx 24rpx -4rpx rgba(230, 126, 86, 0.12);
+}
+
+.checkin-quote-header {
+  margin-bottom: 16rpx;
+}
+
+.checkin-quote-badge {
+  font-size: 24rpx;
+  font-weight: 500;
+  opacity: 0.8;
+}
+
+.checkin-quote-calm .checkin-quote-badge {
+  color: #3d7a60;
+}
+
+.checkin-quote-yelled .checkin-quote-badge {
+  color: #c06a42;
+}
+
+.checkin-quote-text {
+  display: block;
+  font-size: 30rpx;
+  font-weight: 500;
+  line-height: 1.7;
+  margin-bottom: 12rpx;
+}
+
+.checkin-quote-calm .checkin-quote-text {
+  color: #2d5e48;
+}
+
+.checkin-quote-yelled .checkin-quote-text {
+  color: #8b4a2a;
+}
+
+.checkin-quote-author {
+  display: block;
+  font-size: 22rpx;
+  opacity: 0.65;
+}
+
+.checkin-quote-calm .checkin-quote-author {
+  color: #3d7a60;
+}
+
+.checkin-quote-yelled .checkin-quote-author {
+  color: #c06a42;
+}
+
+.quote-icon {
+  font-size: 36rpx;
+  flex-shrink: 0;
+  margin-top: 4rpx;
+}
+
+.quote-content {
+  display: flex;
+  flex-direction: column;
+  gap: 8rpx;
+}
+
+.quote-text {
+  color: #5a4a6a;
+  font-style: italic;
+  line-height: 1.6;
+}
+
+.quote-author {
+  color: #8a7a9a;
+}
+
+/* 21天日历 */
+.calendar-grid {
+  display: grid;
+  grid-template-columns: repeat(7, 1fr);
+  gap: 10rpx;
+  margin-bottom: 20rpx;
+}
+
+.calendar-cell {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 10rpx 0;
+  border-radius: 12rpx;
+  aspect-ratio: 1;
+}
+
+.cell-today {
+  border: 3rpx solid #4a8c6f;
+}
+
+.cell-calm {
+  background: rgba(74, 140, 111, 0.12);
+}
+
+.cell-yelled {
+  background: rgba(230, 126, 86, 0.12);
+}
+
+.cell-empty {
+  background: rgba(140, 126, 114, 0.06);
+}
+
+.cell-label {
+  font-size: 18rpx;
+  color: #8c7e72;
+  line-height: 1;
+  margin-bottom: 4rpx;
+}
+
+.cell-icon {
+  font-size: 22rpx;
+  font-weight: 600;
+}
+
+.cell-calm .cell-icon {
+  color: #4a8c6f;
+}
+
+.cell-yelled .cell-icon {
+  color: #e67e56;
+}
+
+.cell-empty .cell-icon {
+  color: #c4b8ac;
+}
+
+/* 图例 */
+.legend {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 32rpx;
+}
+
+.legend-item {
+  display: flex;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.legend-dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 4rpx;
+}
+
+.legend-dot-calm {
+  background: rgba(74, 140, 111, 0.35);
+}
+
+.legend-dot-yelled {
+  background: rgba(230, 126, 86, 0.35);
+}
+
+.legend-dot-empty {
+  background: rgba(140, 126, 114, 0.15);
+}
+
+/* 数据统计 */
+.stats-grid {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16rpx;
+  margin-bottom: 24rpx;
+}
+
+.stat-card {
+  background: linear-gradient(145deg, #fefefe, #f9f5f0);
+  border-radius: 20rpx;
+  padding: 28rpx;
+  box-shadow: 0 4rpx 16rpx -4rpx rgba(61, 46, 31, 0.06);
+  display: flex;
+  flex-direction: column;
+}
+
+.stat-icon {
+  font-size: 32rpx;
+  width: 56rpx;
+  height: 56rpx;
+  border-radius: 14rpx;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 12rpx;
+}
+
+.stat-icon-streak {
+  background: rgba(74, 140, 111, 0.1);
+}
+
+.stat-icon-best {
+  background: rgba(232, 168, 56, 0.1);
+}
+
+.stat-icon-rate {
+  background: rgba(230, 126, 86, 0.1);
+}
+
+.stat-icon-total {
+  background: rgba(74, 140, 111, 0.1);
+}
+
+.stat-value {
+  font-size: 40rpx;
+  font-weight: 700;
+  color: #3d2e1f;
+  margin-top: 4rpx;
+}
+
+/* 底部 */
+.footer {
+  text-align: center;
+  padding: 24rpx 0 16rpx;
+}

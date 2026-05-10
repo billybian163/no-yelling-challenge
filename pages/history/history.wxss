@@ -1,0 +1,163 @@
+/* 历史记录页样式 */
+
+/* 统计概览 */
+.summary-card {
+  background: linear-gradient(145deg, #fefefe, #f9f5f0);
+  border-radius: 24rpx;
+  padding: 36rpx;
+  margin-bottom: 32rpx;
+  box-shadow: 0 4rpx 20rpx -4rpx rgba(61, 46, 31, 0.06);
+}
+
+.summary-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-around;
+}
+
+.summary-item {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8rpx;
+}
+
+.summary-value {
+  font-size: 52rpx;
+  font-weight: 700;
+  line-height: 1.1;
+}
+
+.calm-color {
+  color: #4a8c6f;
+}
+
+.warm-color {
+  color: #e67e56;
+}
+
+.primary-color {
+  color: #4a8c6f;
+}
+
+.summary-divider {
+  width: 2rpx;
+  height: 60rpx;
+  background: #e8e0d8;
+}
+
+/* 区段标题 */
+.section-title {
+  display: flex;
+  align-items: baseline;
+  justify-content: space-between;
+  margin-bottom: 20rpx;
+}
+
+/* 记录列表 */
+.record-list {
+  display: flex;
+  flex-direction: column;
+  gap: 16rpx;
+}
+
+.record-item {
+  display: flex;
+  align-items: flex-start;
+  gap: 20rpx;
+  padding: 24rpx;
+  border-radius: 20rpx;
+  transition: all 0.3s;
+}
+
+.record-calm {
+  background: rgba(74, 140, 111, 0.06);
+}
+
+.record-yelled {
+  background: rgba(230, 126, 86, 0.06);
+}
+
+.record-dot {
+  width: 48rpx;
+  height: 48rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  font-size: 24rpx;
+  font-weight: 600;
+}
+
+.record-dot-calm {
+  background: rgba(74, 140, 111, 0.15);
+  color: #4a8c6f;
+}
+
+.record-dot-yelled {
+  background: rgba(230, 126, 86, 0.15);
+  color: #e67e56;
+}
+
+.record-info {
+  flex: 1;
+  min-width: 0;
+}
+
+.record-top {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.record-tag {
+  font-size: 22rpx;
+  padding: 4rpx 16rpx;
+  border-radius: 20rpx;
+}
+
+.record-tag-calm {
+  background: rgba(74, 140, 111, 0.12);
+  color: #4a8c6f;
+}
+
+.record-tag-yelled {
+  background: rgba(230, 126, 86, 0.12);
+  color: #e67e56;
+}
+
+.record-note {
+  margin-top: 8rpx;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+
+/* 空状态 */
+.empty-state {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 120rpx 60rpx;
+  text-align: center;
+}
+
+.empty-emoji {
+  font-size: 80rpx;
+  margin-bottom: 24rpx;
+}
+
+/* 清除数据 */
+.clear-section {
+  padding: 48rpx 0 24rpx;
+  display: flex;
+  justify-content: center;
+}
+
+.clear-btn {
+  padding: 12rpx 32rpx;
+  border-radius: 24rpx;
+  background: rgba(230, 126, 86, 0.06);
+}

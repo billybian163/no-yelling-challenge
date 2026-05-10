@@ -1,0 +1,172 @@
+<view class="container">
+
+  <!-- 头部 -->
+  <view class="header">
+    <view class="header-left">
+      <text class="header-title">不吼孩子</text>
+      <text class="header-sub">21天温柔育儿挑战</text>
+    </view>
+    <text class="header-emoji">🌱</text>
+  </view>
+
+  <!-- 欢迎页（无记录时显示） -->
+  <view class="card welcome-card" wx:if="{{!hasRecords && !hasRecordedToday}}">
+    <text class="welcome-emoji">👨‍👩‍👧‍👦</text>
+    <text class="text-xl text-bold text-center mb-sm">开始你的温柔之旅</text>
+    <text class="text-sm text-muted text-center">研究表明，连续21天保持一个行为，就能养成习惯。从今天开始，记录每一天，让温柔成为本能。</text>
+  </view>
+
+  <!-- 连续天数卡片 -->
+  <view class="streak-card {{challengeCompleted ? 'streak-complete' : ''}}" wx:if="{{hasRecords || hasRecordedToday}}">
+    <view class="streak-header">
+      <text class="streak-icon" wx:if="{{!challengeCompleted}}">🔥</text>
+      <text class="streak-label">{{challengeCompleted ? '🏆 挑战完成！' : '当前连续天数'}}</text>
+    </view>
+    <view class="streak-numbers">
+      <text class="streak-value">{{currentStreak}}</text>
+      <text class="streak-total">/ 21 天</text>
+    </view>
+    <view class="progress-bar">
+      <view class="progress-fill" style="width: {{progressPercent}}%"></view>
+    </view>
+    <text class="streak-hint">{{challengeCompleted ? '你已经成功养成不吼孩子的好习惯！' : '还差 ' + daysRemaining + ' 天完成挑战'}}</text>
+  </view>
+
+  <!-- 今日已打卡状态 -->
+  <view class="card text-center" wx:if="{{hasRecordedToday && !showConfirm}}">
+    <text class="done-emoji">{{todayYelled ? '💪' : '🌟'}}</text>
+    <text class="text-lg text-bold mb-sm">今日已打卡</text>
+    <text class="text-sm text-muted mb-md">{{todayYelled ? '承认自己吼了需要勇气，明天继续加油！' : '太棒了！今天是温柔的一天！'}}</text>
+    <view class="edit-btn" bindtap="onEditToday">
+      <text class="text-xs text-muted">修改今日记录</text>
+    </view>
+  </view>
+
+  <!-- 打卡后专属鼓励名言 -->
+  <view class="card checkin-quote-card {{todayYelled ? 'checkin-quote-yelled' : 'checkin-quote-calm'}}" wx:if="{{showCheckInQuote && hasRecordedToday && !showConfirm}}">
+    <view class="checkin-quote-header">
+      <text class="checkin-quote-badge">{{todayYelled ? '🌈 明日寄语' : '🌟 今日鼓励'}}</text>
+    </view>
+    <text class="checkin-quote-text">"{{checkInQuote.text}}"</text>
+    <text class="checkin-quote-author">—— {{checkInQuote.author}}</text>
+  </view>
+
+  <!-- 今日打卡选择 -->
+  <view class="card" wx:if="{{!hasRecordedToday && !showConfirm}}">
+    <text class="text-lg text-bold text-center mb-sm">今天的表现</text>
+    <text class="text-sm text-muted text-center mb-lg">今天有没有吼孩子呢？诚实记录，才是改变的开始</text>
+    <view class="choice-row">
+      <view class="choice-btn choice-calm" bindtap="onTapCalm">
+        <view class="choice-icon choice-icon-calm">😊</view>
+        <text class="text-medium">没有吼</text>
+        <text class="text-xs text-muted">今天很温柔</text>
+      </view>
+      <view class="choice-btn choice-yelled" bindtap="onTapYelled">
+        <view class="choice-icon choice-icon-yelled">😔</view>
+        <text class="text-medium">吼了</text>
+        <text class="text-xs text-muted">诚实面对</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 确认弹窗 -->
+  <view class="card confirm-card" wx:if="{{showConfirm}}">
+    <view class="flex-between mb-md">
+      <text class="text-lg text-bold">{{pendingYelled ? '今天吼了孩子' : '今天没有吼孩子'}}</text>
+      <view class="close-btn" bindtap="onCancel">✕</view>
+    </view>
+    <view class="text-center mb-md">
+      <text class="confirm-emoji">{{pendingYelled ? '😔' : '😊'}}</text>
+      <text class="text-sm text-muted">{{pendingYelled ? '没关系，记录下来就是反思的开始' : '真棒！温柔的力量正在成长'}}</text>
+    </view>
+
+    <view class="note-toggle" bindtap="onToggleNote" wx:if="{{!showNoteInput}}">
+      <text class="text-sm text-muted">📝 添加备注（可选）</text>
+    </view>
+    <textarea
+      wx:if="{{showNoteInput}}"
+      class="note-input"
+      value="{{noteText}}"
+      bindinput="onNoteInput"
+      placeholder="{{pendingYelled ? '记录一下当时的情况...' : '记录今天的温馨时刻...'}}"
+      maxlength="200"
+      auto-height
+    />
+
+    <view class="confirm-btns">
+      <view class="btn btn-outline" bindtap="onCancel">取消</view>
+      <view class="btn {{pendingYelled ? 'btn-warm' : 'btn-success'}}" bindtap="onConfirm">确认记录</view>
+    </view>
+  </view>
+
+  <!-- 每日名言 -->
+  <view class="card quote-card">
+    <view class="flex-row gap-sm">
+      <text class="quote-icon">💬</text>
+      <view class="quote-content">
+        <text class="text-sm quote-text">"{{quote.text}}"</text>
+        <text class="text-xs text-muted quote-author">—— {{quote.author}}</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 21天日历 -->
+  <view class="card" wx:if="{{hasRecords || hasRecordedToday}}">
+    <text class="text-lg text-bold mb-sm">21天挑战日历</text>
+    <text class="text-sm text-muted mb-md">最近21天的记录一览</text>
+    <view class="calendar-grid">
+      <view
+        class="calendar-cell {{item.isToday ? 'cell-today' : ''}} {{item.hasRecord && !item.yelled ? 'cell-calm' : ''}} {{item.hasRecord && item.yelled ? 'cell-yelled' : ''}} {{!item.hasRecord ? 'cell-empty' : ''}}"
+        wx:for="{{calendarDays}}"
+        wx:key="date"
+      >
+        <text class="cell-label">{{item.label}}</text>
+        <text class="cell-icon">{{item.hasRecord ? (item.yelled ? '✕' : '✓') : '—'}}</text>
+      </view>
+    </view>
+    <view class="legend">
+      <view class="legend-item">
+        <view class="legend-dot legend-dot-calm"></view>
+        <text class="text-xs text-muted">没有吼</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-dot legend-dot-yelled"></view>
+        <text class="text-xs text-muted">吼了</text>
+      </view>
+      <view class="legend-item">
+        <view class="legend-dot legend-dot-empty"></view>
+        <text class="text-xs text-muted">未记录</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 数据统计 -->
+  <view class="stats-grid" wx:if="{{hasRecords || hasRecordedToday}}">
+    <view class="stat-card">
+      <view class="stat-icon stat-icon-streak">📈</view>
+      <text class="text-xs text-muted">当前连续</text>
+      <text class="stat-value">{{currentStreak}}天</text>
+    </view>
+    <view class="stat-card">
+      <view class="stat-icon stat-icon-best">🏅</view>
+      <text class="text-xs text-muted">最长连续</text>
+      <text class="stat-value">{{longestStreak}}天</text>
+    </view>
+    <view class="stat-card">
+      <view class="stat-icon stat-icon-rate">❤️</view>
+      <text class="text-xs text-muted">温柔率</text>
+      <text class="stat-value">{{calmRate}}%</text>
+    </view>
+    <view class="stat-card">
+      <view class="stat-icon stat-icon-total">📅</view>
+      <text class="text-xs text-muted">总记录</text>
+      <text class="stat-value">{{totalCalmDays + totalYelledDays}}天</text>
+    </view>
+  </view>
+
+  <!-- 底部 -->
+  <view class="footer">
+    <text class="text-xs text-muted">温柔育儿，从今天开始 🌿</text>
+  </view>
+
+</view>

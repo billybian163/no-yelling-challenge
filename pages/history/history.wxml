@@ -1,0 +1,66 @@
+<view class="container">
+
+  <!-- 统计概览 -->
+  <view class="summary-card" wx:if="{{hasRecords}}">
+    <view class="summary-row">
+      <view class="summary-item">
+        <text class="summary-value calm-color">{{totalCalmDays}}</text>
+        <text class="text-xs text-muted">温柔天数</text>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-item">
+        <text class="summary-value warm-color">{{totalYelledDays}}</text>
+        <text class="text-xs text-muted">吼了天数</text>
+      </view>
+      <view class="summary-divider"></view>
+      <view class="summary-item">
+        <text class="summary-value primary-color">{{calmRate}}%</text>
+        <text class="text-xs text-muted">温柔率</text>
+      </view>
+    </view>
+  </view>
+
+  <!-- 记录列表 -->
+  <view class="section-title" wx:if="{{hasRecords}}">
+    <text class="text-lg text-bold">全部记录</text>
+    <text class="text-xs text-muted">共 {{records.length}} 条</text>
+  </view>
+
+  <view class="record-list" wx:if="{{hasRecords}}">
+    <view
+      class="record-item record-{{item.statusClass}}"
+      wx:for="{{records}}"
+      wx:key="date"
+    >
+      <view class="record-dot record-dot-{{item.statusClass}}">
+        <text>{{item.yelled ? '✕' : '✓'}}</text>
+      </view>
+      <view class="record-info">
+        <view class="record-top">
+          <text class="text-sm text-medium">{{item.displayDate}}</text>
+          <view class="record-tag record-tag-{{item.statusClass}}">
+            <text>{{item.statusText}}</text>
+          </view>
+        </view>
+        <view class="record-note" wx:if="{{item.note}}">
+          <text class="text-xs text-muted">📝 {{item.note}}</text>
+        </view>
+      </view>
+    </view>
+  </view>
+
+  <!-- 空状态 -->
+  <view class="empty-state" wx:if="{{!hasRecords}}">
+    <text class="empty-emoji">📝</text>
+    <text class="text-lg text-bold mb-sm">还没有任何记录</text>
+    <text class="text-sm text-muted">去打卡页面开始你的第一次记录吧！</text>
+  </view>
+
+  <!-- 清除数据 -->
+  <view class="clear-section" wx:if="{{hasRecords}}">
+    <view class="clear-btn" bindtap="onClearData">
+      <text class="text-sm" style="color: #e67e56;">清除所有记录</text>
+    </view>
+  </view>
+
+</view>
