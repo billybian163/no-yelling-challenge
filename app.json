@@ -1,6 +1,8 @@
 {
   "pages": [
     "pages/index/index",
+    "pages/breathe/breathe",
+    "pages/achievement/achievement",
     "pages/history/history"
   ],
   "window": {
@@ -21,6 +23,18 @@
         "text": "打卡",
         "iconPath": "images/tab-home.png",
         "selectedIconPath": "images/tab-home-active.png"
+      },
+      {
+        "pagePath": "pages/breathe/breathe",
+        "text": "冷静",
+        "iconPath": "images/tab-breathe.png",
+        "selectedIconPath": "images/tab-breathe-active.png"
+      },
+      {
+        "pagePath": "pages/achievement/achievement",
+        "text": "成就",
+        "iconPath": "images/tab-badge.png",
+        "selectedIconPath": "images/tab-badge-active.png"
       },
       {
         "pagePath": "pages/history/history",

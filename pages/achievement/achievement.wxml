@@ -1,0 +1,60 @@
+<view class="container">
+  <!-- 段位卡片 -->
+  <view class="rank-card" style="background: linear-gradient(135deg, {{currentRank.color}}22, {{currentRank.color}}44);">
+    <view class="rank-header">
+      <text class="rank-icon">{{currentRank.icon}}</text>
+      <view class="rank-info">
+        <text class="rank-title">当前段位</text>
+        <text class="rank-name" style="color: {{currentRank.color}};">{{currentRank.name}}</text>
+      </view>
+    </view>
+
+    <!-- 进度条 -->
+    <view class="progress-section" wx:if="{{nextRank}}">
+      <view class="progress-label">
+        <text>距离「{{nextRank.name}}」还差 {{daysToNext}} 天</text>
+      </view>
+      <view class="progress-bar">
+        <view class="progress-fill" style="width: {{progressPercent}}%; background: {{currentRank.color}};"></view>
+      </view>
+      <view class="progress-ends">
+        <text>{{currentRank.icon}} {{currentRank.name}}</text>
+        <text>{{nextRank.icon}} {{nextRank.name}}</text>
+      </view>
+    </view>
+
+    <view class="max-rank-tip" wx:else>
+      <text class="max-text">🎉 已达最高段位！</text>
+    </view>
+  </view>
+
+  <!-- 数据概览 -->
+  <view class="stats-row">
+    <view class="stat-item">
+      <text class="stat-value">{{longestStreak}}</text>
+      <text class="stat-label">最长连续天数</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{totalCalmDays}}</text>
+      <text class="stat-label">累计平静天数</text>
+    </view>
+    <view class="stat-item">
+      <text class="stat-value">{{unlockedCount}}/{{totalBadges}}</text>
+      <text class="stat-label">已解锁徽章</text>
+    </view>
+  </view>
+
+  <!-- 徽章墙 -->
+  <view class="badge-section">
+    <text class="section-title">徽章墙</text>
+    <view class="badge-grid">
+      <view class="badge-item {{item.unlocked ? 'unlocked' : 'locked'}}" wx:for="{{badges}}" wx:key="id">
+        <view class="badge-icon-wrap">
+          <text class="badge-icon">{{item.unlocked ? item.icon : '🔒'}}</text>
+        </view>
+        <text class="badge-name">{{item.name}}</text>
+        <text class="badge-desc">{{item.desc}}</text>
+      </view>
+    </view>
+  </view>
+</view>

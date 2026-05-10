@@ -20,6 +20,14 @@
     </view>
   </view>
 
+  <!-- 生成周报按钮 -->
+  <view class="report-btn-wrap" wx:if="{{hasRecords}}">
+    <view class="report-btn" bindtap="onGenerateReport">
+      <text class="report-btn-icon">📊</text>
+      <text class="report-btn-text">生成本周情绪周报</text>
+    </view>
+  </view>
+
   <!-- 记录列表 -->
   <view class="section-title" wx:if="{{hasRecords}}">
     <text class="text-lg text-bold">全部记录</text>
@@ -63,4 +71,39 @@
     </view>
   </view>
 
+</view>
+
+<!-- 周报海报弹层 -->
+<view class="poster-overlay" wx:if="{{showPoster}}" bindtap="onClosePoster">
+  <view class="poster-modal" catchtap="">
+    <view class="poster-header">
+      <text class="poster-title">本周情绪周报</text>
+      <view class="poster-close" bindtap="onClosePoster">
+        <text>✕</text>
+      </view>
+    </view>
+
+    <view class="poster-canvas-wrap">
+      <canvas type="2d" id="posterCanvas" class="poster-canvas"></canvas>
+    </view>
+
+    <view class="poster-actions" wx:if="{{posterReady}}">
+      <view class="poster-action-btn save-btn" bindtap="onSavePoster">
+        <text class="action-icon">💾</text>
+        <text>保存相册</text>
+      </view>
+      <button class="poster-action-btn friend-btn" open-type="share">
+        <text class="action-icon">💬</text>
+        <text>发给朋友</text>
+      </button>
+      <view class="poster-action-btn timeline-btn" bindtap="onShareToTimeline">
+        <text class="action-icon">🌐</text>
+        <text>朋友圈</text>
+      </view>
+    </view>
+
+    <view class="poster-loading" wx:if="{{!posterReady}}">
+      <text>正在生成海报...</text>
+    </view>
+  </view>
 </view>

@@ -137,6 +137,9 @@ Page({
       })
     }, 1800)
 
+    // 打卡后请求订阅消息（每日提醒）
+    this.requestSubscribeMessage()
+
     this.loadAllData()
   },
 
@@ -153,6 +156,26 @@ Page({
   onEditToday() {
     this.setData({
       hasRecordedToday: false
+    })
+  },
+
+  // 请求订阅消息权限（每日打卡提醒）
+  requestSubscribeMessage() {
+    // tmplId 需要在微信公众平台 -> 订阅消息 中配置后获取
+    // 这里使用占位模板ID，实际使用时替换为真实的模板ID
+    const tmplId = 'YOUR_TEMPLATE_ID'
+    if (tmplId === 'YOUR_TEMPLATE_ID') return // 未配置模板时跳过
+
+    wx.requestSubscribeMessage({
+      tmplIds: [tmplId],
+      success(res) {
+        if (res[tmplId] === 'accept') {
+          console.log('用户同意订阅消息')
+        }
+      },
+      fail() {
+        // 用户拒绝或不支持，静默处理
+      }
     })
   }
 })

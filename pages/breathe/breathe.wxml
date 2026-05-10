@@ -1,0 +1,56 @@
+<view class="breathe-page">
+
+  <!-- 背景装饰 -->
+  <view class="bg-circles">
+    <view class="bg-circle bg-circle-1"></view>
+    <view class="bg-circle bg-circle-2"></view>
+    <view class="bg-circle bg-circle-3"></view>
+  </view>
+
+  <!-- 头部说明 -->
+  <view class="breathe-header">
+    <text class="breathe-title">{{isRunning ? '跟随节奏呼吸' : '快要吼了？'}}</text>
+    <text class="breathe-desc">{{isRunning ? '4秒吸气 · 7秒屏住 · 8秒呼气' : '先让自己平静下来，深呼吸3轮'}}</text>
+  </view>
+
+  <!-- 呼吸圆圈动画 -->
+  <view class="circle-container" bindtap="onStartBreathing">
+    <view class="breathe-circle {{phase}}" style="transform: scale({{circleScale}})">
+      <view class="circle-inner">
+        <text class="phase-text">{{phaseText}}</text>
+        <text class="phase-sub">{{phaseSubText}}</text>
+      </view>
+    </view>
+
+    <!-- 进度指示器 -->
+    <view class="round-dots" wx:if="{{isRunning || phase === 'done'}}">
+      <view class="dot {{roundCount > 0 ? 'dot-done' : ''}}"></view>
+      <view class="dot {{roundCount > 1 ? 'dot-done' : ''}}"></view>
+      <view class="dot {{roundCount > 2 ? 'dot-done' : ''}}"></view>
+    </view>
+  </view>
+
+  <!-- 操作按钮 -->
+  <view class="action-area">
+    <view class="action-btn {{isRunning ? 'btn-stop' : 'btn-start'}}" bindtap="onStartBreathing">
+      <text>{{isRunning ? '停止' : (phase === 'done' ? '再来一次' : '开始深呼吸')}}</text>
+    </view>
+  </view>
+
+  <!-- 冷静话术卡片 -->
+  <view class="tip-card {{showTips ? 'tip-show' : ''}}" wx:if="{{showTips}}">
+    <view class="tip-header">
+      <text class="tip-label">💭 对自己说</text>
+      <view class="tip-refresh" bindtap="onNextTip">
+        <text>换一条</text>
+      </view>
+    </view>
+    <text class="tip-text">"{{currentTip}}"</text>
+  </view>
+
+  <!-- 底部提示 -->
+  <view class="breathe-footer">
+    <text class="footer-text">深呼吸可以激活副交感神经，帮助你快速冷静</text>
+  </view>
+
+</view>

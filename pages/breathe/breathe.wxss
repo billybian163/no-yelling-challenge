@@ -1,0 +1,236 @@
+/* 呼吸引导页样式 */
+.breathe-page {
+  min-height: 100vh;
+  background: linear-gradient(180deg, #2a5d7a, #1a3d52);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 48rpx 40rpx;
+  position: relative;
+  overflow: hidden;
+}
+
+/* 背景装饰圆 */
+.bg-circles {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  pointer-events: none;
+}
+
+.bg-circle {
+  position: absolute;
+  border-radius: 50%;
+  opacity: 0.06;
+  background: #ffffff;
+}
+
+.bg-circle-1 {
+  width: 400rpx;
+  height: 400rpx;
+  top: -100rpx;
+  right: -100rpx;
+}
+
+.bg-circle-2 {
+  width: 300rpx;
+  height: 300rpx;
+  bottom: 200rpx;
+  left: -80rpx;
+}
+
+.bg-circle-3 {
+  width: 200rpx;
+  height: 200rpx;
+  bottom: 100rpx;
+  right: 40rpx;
+}
+
+/* 头部 */
+.breathe-header {
+  text-align: center;
+  margin-bottom: 60rpx;
+  z-index: 1;
+}
+
+.breathe-title {
+  display: block;
+  font-size: 44rpx;
+  font-weight: 700;
+  color: #ffffff;
+  margin-bottom: 12rpx;
+}
+
+.breathe-desc {
+  display: block;
+  font-size: 26rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+/* 呼吸圆圈 */
+.circle-container {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  margin-bottom: 60rpx;
+  z-index: 1;
+}
+
+.breathe-circle {
+  width: 420rpx;
+  height: 420rpx;
+  border-radius: 50%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 4s ease-in-out, background 1s ease;
+  background: rgba(255, 255, 255, 0.08);
+  border: 4rpx solid rgba(255, 255, 255, 0.15);
+}
+
+.breathe-circle.inhale {
+  background: rgba(74, 184, 130, 0.2);
+  border-color: rgba(74, 184, 130, 0.4);
+  transition: transform 4s ease-in-out;
+}
+
+.breathe-circle.hold {
+  background: rgba(100, 180, 220, 0.2);
+  border-color: rgba(100, 180, 220, 0.4);
+  transition: transform 0.3s ease;
+}
+
+.breathe-circle.exhale {
+  background: rgba(160, 130, 200, 0.2);
+  border-color: rgba(160, 130, 200, 0.4);
+  transition: transform 8s ease-in-out;
+}
+
+.breathe-circle.done {
+  background: rgba(74, 184, 130, 0.25);
+  border-color: rgba(74, 184, 130, 0.5);
+  transition: transform 0.5s ease;
+}
+
+.circle-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12rpx;
+}
+
+.phase-text {
+  font-size: 48rpx;
+  font-weight: 700;
+  color: #ffffff;
+}
+
+.phase-sub {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+  text-align: center;
+}
+
+/* 轮次指示 */
+.round-dots {
+  display: flex;
+  gap: 16rpx;
+  margin-top: 32rpx;
+}
+
+.dot {
+  width: 16rpx;
+  height: 16rpx;
+  border-radius: 50%;
+  background: rgba(255, 255, 255, 0.2);
+  transition: background 0.3s;
+}
+
+.dot-done {
+  background: rgba(74, 184, 130, 0.8);
+}
+
+/* 操作按钮 */
+.action-area {
+  z-index: 1;
+  margin-bottom: 48rpx;
+}
+
+.action-btn {
+  padding: 24rpx 72rpx;
+  border-radius: 48rpx;
+  font-size: 30rpx;
+  font-weight: 500;
+  text-align: center;
+}
+
+.btn-start {
+  background: rgba(74, 184, 130, 0.85);
+  color: #ffffff;
+}
+
+.btn-stop {
+  background: rgba(255, 255, 255, 0.15);
+  color: #ffffff;
+  border: 2rpx solid rgba(255, 255, 255, 0.3);
+}
+
+/* 冷静话术 */
+.tip-card {
+  width: 100%;
+  background: rgba(255, 255, 255, 0.1);
+  border-radius: 24rpx;
+  padding: 32rpx;
+  border: 2rpx solid rgba(255, 255, 255, 0.1);
+  z-index: 1;
+  animation: fadeUp 0.5s ease-out;
+}
+
+@keyframes fadeUp {
+  from { opacity: 0; transform: translateY(20rpx); }
+  to { opacity: 1; transform: translateY(0); }
+}
+
+.tip-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: 16rpx;
+}
+
+.tip-label {
+  font-size: 24rpx;
+  color: rgba(255, 255, 255, 0.6);
+}
+
+.tip-refresh {
+  font-size: 22rpx;
+  color: rgba(74, 184, 130, 0.8);
+  padding: 4rpx 16rpx;
+  border-radius: 16rpx;
+  background: rgba(74, 184, 130, 0.1);
+}
+
+.tip-text {
+  display: block;
+  font-size: 32rpx;
+  color: #ffffff;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+/* 底部 */
+.breathe-footer {
+  position: absolute;
+  bottom: 60rpx;
+  z-index: 1;
+}
+
+.footer-text {
+  font-size: 22rpx;
+  color: rgba(255, 255, 255, 0.35);
+  text-align: center;
+}
