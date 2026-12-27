@@ -21,6 +21,20 @@ Page({
     this.reloadAfterSync()
   },
 
+  onUnload() {
+    this.clearPosterTimer()
+    wx.hideLoading()
+  },
+
+  noop() {},
+
+  clearPosterTimer() {
+    if (this.posterTimer) {
+      clearTimeout(this.posterTimer)
+      this.posterTimer = null
+    }
+  },
+
   reloadAfterSync() {
     const app = getApp()
     if (!app || typeof app.whenSynced !== 'function') return
@@ -33,7 +47,9 @@ Page({
   onShareAppMessage() {
     const data = this.data
     const shareObj = {
-      title: '我正在挑战21天不吼孩子，一起来吧！',
+      title: data.currentStreak > 0
+        ? `我已连续${data.currentStreak}天不吼孩子，一起来挑战吧！`
+        : '我正在挑战21天不吼孩子，一起来吧！',
       path: '/pages/index/index'
     }
     if (data.posterTempPath) {
@@ -44,11 +60,14 @@ Page({
 
   // ========== 分享到朋友圈 ==========
   onShareTimeline() {
-    return {
+    const shareObj = {
       title: '不吼孩子 · 21天温柔育儿挑战',
-      query: 'from=timeline',
-      imageUrl: this.data.posterTempPath || ''
+      query: 'from=timeline'
     }
+    if (this.data.posterTempPath) {
+      shareObj.imageUrl = this.data.posterTempPath
+    }
+    return shareObj
   },
 
   loadRecords() {
@@ -80,6 +99,8 @@ Page({
   // ========== 周报海报 ==========
 
   onGenerateReport() {
+    if (this.data.showPoster || this.posterTimer) return
+
     const data = challenge.loadData()
     const weeklyData = getWeeklyStats(data.records)
 
@@ -88,12 +109,21 @@ Page({
       return
     }
 
-    wx.showLoading({ title: '生成中...' })
-    this.setData({ showPoster: true, posterReady: false, weeklyData })
-
-    setTimeout(() => {
-      this.drawPoster(weeklyData)
-    }, 300)
+    wx.showLoading({ title: '生成中...', mask: true })
+    this.setData({
+      showPoster: true,
+      posterReady: false,
+      weeklyData,
+      posterTempPath: ''
+    }, () => {
+      if (!this.data.showPoster) return
+      // setData 回调时 canvas 已挂载；留一个极短延迟兼容部分 Android 机型
+      this.posterTimer = setTimeout(() => {
+        this.posterTimer = null
+        if (!this.data.showPoster) return
+        this.drawPoster(weeklyData)
+      }, 50)
+    })
   },
 
   drawPoster(weeklyData) {
@@ -101,14 +131,18 @@ Page({
     query.select('#posterCanvas')
       .fields({ node: true, size: true })
       .exec((res) => {
-        if (!res[0]) {
+        if (!this.data.showPoster) {
           wx.hideLoading()
+          return
+        }
+        if (!res[0] || !res[0].node) {
+          this.failPoster('海报生成失败，请重试')
           return
         }
 
         const canvas = res[0].node
         const ctx = canvas.getContext('2d')
-        const dpr = wx.getSystemInfoSync().pixelRatio
+        const dpr = (wx.getWindowInfo ? wx.getWindowInfo() : wx.getSystemInfoSync()).pixelRatio
         const width = 600
         const height = 960
 
@@ -275,18 +309,17 @@ Page({
             fileType: 'png',
             quality: 1,
             success: (tmpRes) => {
+              wx.hideLoading()
+              if (!this.data.showPoster) return
               this.setData({
                 posterReady: true,
                 posterTempPath: tmpRes.tempFilePath
               })
-              wx.hideLoading()
             },
             fail: () => {
-              this.setData({ posterReady: true })
-              wx.hideLoading()
+              this.failPoster('海报保存失败，请重试')
             }
           })
-          this.canvas = canvas
         }
 
         // 加载本地小程序码图片 noyelling.jpg
@@ -315,6 +348,18 @@ Page({
       })
   },
 
+  failPoster(message) {
+    wx.hideLoading()
+    if (!this.data.showPoster) return
+    this.setData({
+      showPoster: false,
+      posterReady: false,
+      weeklyData: null,
+      posterTempPath: ''
+    })
+    wx.showToast({ title: message || '海报生成失败，请重试', icon: 'none' })
+  },
+
   drawRoundRect(ctx, x, y, w, h, r) {
     ctx.beginPath()
     ctx.moveTo(x + r, y)
@@ -332,61 +377,69 @@ Page({
   // ========== 保存到相册 ==========
   onSavePoster() {
     const path = this.data.posterTempPath
-    if (!path) return
+    if (!path) {
+      wx.showToast({ title: '海报尚未生成', icon: 'none' })
+      return
+    }
 
-    wx.saveImageToPhotosAlbum({
-      filePath: path,
-      success: () => {
-        wx.showToast({ title: '已保存到相册', icon: 'success' })
-      },
-      fail: (err) => {
-        if (err.errMsg.indexOf('auth deny') >= 0 || err.errMsg.indexOf('authorize') >= 0) {
-          wx.showModal({
-            title: '提示',
-            content: '需要授权保存图片到相册',
-            success: (modalRes) => {
-              if (modalRes.confirm) wx.openSetting()
-            }
-          })
-        }
-      }
+    this.savePosterToAlbum(path, () => {
+      wx.showToast({ title: '已保存到相册', icon: 'success' })
     })
   },
 
   // ========== 分享到朋友圈（保存图片+引导） ==========
   onShareToTimeline() {
     const path = this.data.posterTempPath
-    if (!path) return
+    if (!path) {
+      wx.showToast({ title: '海报尚未生成', icon: 'none' })
+      return
+    }
 
+    this.savePosterToAlbum(path, () => {
+      wx.showModal({
+        title: '分享到朋友圈',
+        content: '海报已保存到相册，打开微信朋友圈即可选择图片分享',
+        confirmText: '我知道了',
+        showCancel: false
+      })
+    })
+  },
+
+  savePosterToAlbum(path, onSuccess) {
     wx.saveImageToPhotosAlbum({
       filePath: path,
-      success: () => {
-        wx.showToast({ title: '已保存到相册', icon: 'success', duration: 1500 })
-        setTimeout(() => {
-          wx.showModal({
-            title: '分享到朋友圈',
-            content: '海报已保存到相册，打开微信朋友圈即可选择图片分享',
-            confirmText: '我知道了',
-            showCancel: false
-          })
-        }, 1500)
-      },
+      success: onSuccess,
       fail: (err) => {
-        if (err.errMsg.indexOf('auth deny') >= 0 || err.errMsg.indexOf('authorize') >= 0) {
-          wx.showModal({
-            title: '提示',
-            content: '需要授权保存图片到相册',
-            success: (modalRes) => {
-              if (modalRes.confirm) wx.openSetting()
-            }
-          })
-        }
+        this.handleSavePosterFail(err)
       }
     })
   },
 
+  handleSavePosterFail(err) {
+    const message = (err && err.errMsg) || ''
+    const isAuthDenied = /auth deny|auth denied|authorize|privacy/i.test(message)
+    if (isAuthDenied) {
+      wx.showModal({
+        title: '提示',
+        content: '需要授权保存图片到相册',
+        success: (modalRes) => {
+          if (modalRes.confirm) wx.openSetting()
+        }
+      })
+      return
+    }
+    wx.showToast({ title: '保存失败，请重试', icon: 'none' })
+  },
+
   onClosePoster() {
-    this.setData({ showPoster: false, posterReady: false })
+    this.clearPosterTimer()
+    wx.hideLoading()
+    this.setData({
+      showPoster: false,
+      posterReady: false,
+      weeklyData: null,
+      posterTempPath: ''
+    })
   },
 
   onClearData() {

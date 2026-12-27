@@ -75,7 +75,7 @@
 
 <!-- 周报海报弹层 -->
 <view class="poster-overlay" wx:if="{{showPoster}}" bindtap="onClosePoster">
-  <view class="poster-modal" catchtap="">
+  <view class="poster-modal" catchtap="noop">
     <view class="poster-header">
       <text class="poster-title">近7天情绪周报</text>
       <view class="poster-close" bindtap="onClosePoster">
