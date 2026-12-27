@@ -54,6 +54,7 @@
         </view>
         <text class="badge-name">{{item.name}}</text>
         <text class="badge-desc">{{item.desc}}</text>
+        <text class="badge-progress" wx:if="{{!item.unlocked && item.progressText}}">{{item.progressText}}</text>
       </view>
     </view>
   </view>
