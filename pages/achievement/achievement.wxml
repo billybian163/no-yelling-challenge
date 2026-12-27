@@ -4,7 +4,7 @@
     <view class="rank-header">
       <text class="rank-icon">{{currentRank.icon}}</text>
       <view class="rank-info">
-        <text class="rank-title">当前段位</text>
+        <text class="rank-title">历史最高段位</text>
         <text class="rank-name" style="color: {{currentRank.color}};">{{currentRank.name}}</text>
       </view>
     </view>
@@ -12,14 +12,14 @@
     <!-- 进度条 -->
     <view class="progress-section" wx:if="{{nextRank}}">
       <view class="progress-label">
-        <text>距离「{{nextRank.name}}」还差 {{daysToNext}} 天</text>
+        <text>当前连续 {{currentStreak}} 天 · 距离「{{nextRank.name}}」还需连续 {{daysToNext}} 天</text>
       </view>
       <view class="progress-bar">
         <view class="progress-fill" style="width: {{progressPercent}}%; background: {{currentRank.color}};"></view>
       </view>
       <view class="progress-ends">
-        <text>{{currentRank.icon}} {{currentRank.name}}</text>
-        <text>{{nextRank.icon}} {{nextRank.name}}</text>
+        <text>当前连续 {{currentStreak}} 天</text>
+        <text>{{nextRank.icon}} {{nextRank.name}}（连续 {{nextRank.minDays}} 天）</text>
       </view>
     </view>
 

@@ -9,6 +9,8 @@ Page({
     totalCalmDays: 0,
     totalYelledDays: 0,
     challengeCompleted: false,
+    currentCycleCompleted: false,
+    everCompleted: false,
     calmRate: 0,
     hasRecords: false,
 
@@ -58,6 +60,8 @@ Page({
     const calmRate = challenge.getCalmRate()
     const progress = Math.min((data.currentStreak / 21) * 100, 100)
     const remaining = Math.max(21 - data.currentStreak, 0)
+    const currentCycleCompleted = data.currentCycleCompleted
+    const everCompleted = data.everCompleted
 
     // 如果今天已打卡，获取打卡专属鼓励名言
     let checkInQuote = { text: '', author: '' }
@@ -73,6 +77,8 @@ Page({
       totalCalmDays: data.totalCalmDays,
       totalYelledDays: data.totalYelledDays,
       challengeCompleted: data.challengeCompleted,
+      currentCycleCompleted,
+      everCompleted,
       calmRate: calmRate,
       hasRecords: data.records.length > 0,
       hasRecordedToday: !!todayRecord,

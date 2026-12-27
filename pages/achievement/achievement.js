@@ -99,6 +99,7 @@ Page({
     badges: [],
     unlockedCount: 0,
     totalBadges: BADGES.length,
+    currentStreak: 0,
     longestStreak: 0,
     totalCalmDays: 0
   },
@@ -118,6 +119,7 @@ Page({
 
   refreshAchievements() {
     const data = loadData()
+    const currentStreak = data.currentStreak || 0
     const longestStreak = data.longestStreak || 0
     const totalCalmDays = data.totalCalmDays || 0
 
@@ -128,12 +130,11 @@ Page({
     let progressPercent = 100
     let daysToNext = 0
     if (nextRank) {
-      const prevMin = currentRank.minDays
       const nextMin = nextRank.minDays
-      const progress = longestStreak - prevMin
-      const total = nextMin - prevMin
-      progressPercent = Math.min(Math.round((progress / total) * 100), 100)
-      daysToNext = nextMin - longestStreak
+      // 段位看历史最高，但升级进度必须从当前连续天数重新累计，
+      // 否则中断后只差 1 天达到历史最长，会被误显示为“还差 1 天升级”。
+      progressPercent = Math.min(Math.round((currentStreak / nextMin) * 100), 100)
+      daysToNext = Math.max(nextMin - currentStreak, 0)
     }
 
     // 计算徽章
@@ -151,6 +152,7 @@ Page({
       badges,
       unlockedCount,
       totalBadges: BADGES.length,
+      currentStreak,
       longestStreak,
       totalCalmDays
     })

@@ -42,6 +42,8 @@ function getDefaultData() {
     totalCalmDays: 0,
     totalYelledDays: 0,
     challengeCompleted: false,
+    currentCycleCompleted: false,
+    everCompleted: false,
     clearedAt: 0,
     updatedAt: 0
   }
@@ -121,7 +123,11 @@ function calculateStats(records, todayKey) {
     calmRate: totalCalmDays + totalYelledDays > 0
       ? Math.round((totalCalmDays / (totalCalmDays + totalYelledDays)) * 100)
       : 0,
-    challengeCompleted: currentStreak >= CHALLENGE_DAYS || longestStreak >= CHALLENGE_DAYS
+    // 当前周期是否完成，以及历史是否曾经完成，是两个不同的概念
+    currentCycleCompleted: currentStreak >= CHALLENGE_DAYS,
+    everCompleted: longestStreak >= CHALLENGE_DAYS,
+    // 兼容旧字段：表示历史上是否曾完成 21 天挑战
+    challengeCompleted: longestStreak >= CHALLENGE_DAYS
   }
 }
 
@@ -137,6 +143,8 @@ function normalizeData(raw) {
     totalCalmDays: stats.totalCalmDays,
     totalYelledDays: stats.totalYelledDays,
     challengeCompleted: stats.challengeCompleted,
+    currentCycleCompleted: stats.currentCycleCompleted,
+    everCompleted: stats.everCompleted,
     clearedAt: toTimestamp(input.clearedAt),
     updatedAt: toTimestamp(input.updatedAt)
   }
@@ -260,7 +268,9 @@ function cloudPayload(data) {
     longestStreak: data.longestStreak,
     totalCalmDays: data.totalCalmDays,
     totalYelledDays: data.totalYelledDays,
-    challengeCompleted: data.challengeCompleted
+    challengeCompleted: data.challengeCompleted,
+    currentCycleCompleted: data.currentCycleCompleted,
+    everCompleted: data.everCompleted
   }
 }
 
@@ -384,6 +394,8 @@ function applyStats(data) {
   data.totalCalmDays = stats.totalCalmDays
   data.totalYelledDays = stats.totalYelledDays
   data.challengeCompleted = stats.challengeCompleted
+  data.currentCycleCompleted = stats.currentCycleCompleted
+  data.everCompleted = stats.everCompleted
   return data
 }
 
@@ -407,7 +419,7 @@ function recordDay(yelled, note) {
     data.records.push(newRecord)
   }
 
-  if (!data.challengeStartDate && !yelled) {
+  if (!data.challengeStartDate) {
     data.challengeStartDate = todayStr
   }
 
