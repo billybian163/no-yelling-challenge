@@ -105,6 +105,15 @@ Page({
 
   onShow() {
     this.refreshAchievements()
+    this.reloadAfterSync()
+  },
+
+  reloadAfterSync() {
+    const app = getApp()
+    if (!app || typeof app.whenSynced !== 'function') return
+    app.whenSynced().then(changed => {
+      if (changed) this.refreshAchievements()
+    })
   },
 
   refreshAchievements() {

@@ -17,6 +17,15 @@ Page({
 
   onShow() {
     this.loadRecords()
+    this.reloadAfterSync()
+  },
+
+  reloadAfterSync() {
+    const app = getApp()
+    if (!app || typeof app.whenSynced !== 'function') return
+    app.whenSynced().then(changed => {
+      if (changed) this.loadRecords()
+    })
   },
 
   // ========== 分享给朋友 ==========
