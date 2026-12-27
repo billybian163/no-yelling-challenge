@@ -1,0 +1,9 @@
+{
+  "name": "no-yelling-challenge",
+  "version": "1.0.0",
+  "private": true,
+  "description": "不吼孩子 21 天温柔育儿挑战小程序",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

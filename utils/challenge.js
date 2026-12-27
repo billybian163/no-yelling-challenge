@@ -1,31 +1,21 @@
+const {
+  toDateKey,
+  parseDateKey,
+  diffDays,
+  addDays,
+  formatDate: formatDateKey
+} = require('./date.js')
+
 const STORAGE_KEY = 'challengeData'
 const COLLECTION = 'challenge_data'
+const CHALLENGE_DAYS = 21
 
 function getToday() {
-  const now = new Date()
-  const y = now.getFullYear()
-  const m = String(now.getMonth() + 1).padStart(2, '0')
-  const d = String(now.getDate()).padStart(2, '0')
-  return `${y}-${m}-${d}`
+  return toDateKey(new Date())
 }
 
 function formatDate(dateStr) {
-  const date = new Date(dateStr)
-  const today = new Date()
-  const yesterday = new Date(today)
-  yesterday.setDate(yesterday.getDate() - 1)
-
-  const todayStr = getToday()
-  const yy = yesterday.getFullYear()
-  const ym = String(yesterday.getMonth() + 1).padStart(2, '0')
-  const yd = String(yesterday.getDate()).padStart(2, '0')
-  const yesterdayStr = `${yy}-${ym}-${yd}`
-
-  if (dateStr === todayStr) return '今天'
-  if (dateStr === yesterdayStr) return '昨天'
-
-  const weekDays = ['周日', '周一', '周二', '周三', '周四', '周五', '周六']
-  return `${date.getMonth() + 1}月${date.getDate()}日 ${weekDays[date.getDay()]}`
+  return formatDateKey(dateStr, getToday())
 }
 
 function getDefaultData() {
@@ -37,6 +27,84 @@ function getDefaultData() {
     totalCalmDays: 0,
     totalYelledDays: 0,
     challengeCompleted: false
+  }
+}
+
+function normalizeRecords(records) {
+  if (!Array.isArray(records)) return []
+
+  const byDate = new Map()
+  for (const raw of records) {
+    if (!raw || !parseDateKey(raw.date)) continue
+    const record = {
+      date: raw.date,
+      yelled: !!raw.yelled,
+      note: typeof raw.note === 'string' ? raw.note : '',
+      timestamp: Number(raw.timestamp) || 0
+    }
+    const existing = byDate.get(record.date)
+    if (!existing || record.timestamp >= existing.timestamp) {
+      byDate.set(record.date, record)
+    }
+  }
+
+  return Array.from(byDate.values()).sort((a, b) => a.date.localeCompare(b.date))
+}
+
+function calculateStats(records, todayKey) {
+  const today = todayKey || getToday()
+  const normalized = normalizeRecords(records)
+  const byDate = new Map(normalized.map(record => [record.date, record]))
+
+  const totalCalmDays = normalized.filter(record => !record.yelled).length
+  const totalYelledDays = normalized.filter(record => record.yelled).length
+
+  // 当前连续：今天还没记录时，保留截至昨天的连续天数；今天记录“吼了”则立即归零
+  let currentStreak = 0
+  let cursor = today
+  let firstDay = true
+  let guard = 0
+  while (guard <= normalized.length + 1) {
+    const record = byDate.get(cursor)
+    if (record) {
+      if (record.yelled) break
+      currentStreak++
+    } else if (!firstDay) {
+      break
+    }
+    firstDay = false
+    cursor = addDays(cursor, -1)
+    guard++
+  }
+
+  // 历史最长连续：必须日期相邻，且相邻两天都没有吼
+  const calmDates = normalized
+    .filter(record => !record.yelled)
+    .map(record => record.date)
+    .sort()
+  let longestStreak = 0
+  let run = 0
+  let previousDate = null
+  for (const date of calmDates) {
+    if (previousDate && diffDays(previousDate, date) === 1) {
+      run++
+    } else {
+      run = 1
+    }
+    if (run > longestStreak) longestStreak = run
+    previousDate = date
+  }
+
+  return {
+    records: normalized,
+    currentStreak,
+    longestStreak,
+    totalCalmDays,
+    totalYelledDays,
+    calmRate: totalCalmDays + totalYelledDays > 0
+      ? Math.round((totalCalmDays / (totalCalmDays + totalYelledDays)) * 100)
+      : 0,
+    challengeCompleted: currentStreak >= CHALLENGE_DAYS || longestStreak >= CHALLENGE_DAYS
   }
 }
 
@@ -146,66 +214,24 @@ function clearAllData() {
   return defaultData
 }
 
-// ========== 业务逻辑（不变） ==========
+// ========== 业务逻辑 ==========
 
-function calculateStreak(records) {
-  if (records.length === 0) return 0
-
-  const sorted = records.slice().sort(
-    (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
-  )
-
-  let streak = 0
-  const today = new Date(getToday())
-
-  for (let i = 0; i < 365; i++) {
-    const checkDate = new Date(today)
-    checkDate.setDate(checkDate.getDate() - i)
-    const y = checkDate.getFullYear()
-    const m = String(checkDate.getMonth() + 1).padStart(2, '0')
-    const d = String(checkDate.getDate()).padStart(2, '0')
-    const dateStr = `${y}-${m}-${d}`
-
-    const record = sorted.find(r => r.date === dateStr)
-
-    if (record) {
-      if (record.yelled) break
-      streak++
-    } else if (i === 0) {
-      continue
-    } else {
-      break
-    }
-  }
-
-  return streak
-}
-
-function calculateLongestStreak(records) {
-  if (records.length === 0) return 0
-
-  const sorted = records.slice().sort(
-    (a, b) => new Date(a.date).getTime() - new Date(b.date).getTime()
-  )
-
-  let longest = 0
-  let current = 0
-
-  for (const record of sorted) {
-    if (!record.yelled) {
-      current++
-      longest = Math.max(longest, current)
-    } else {
-      current = 0
-    }
-  }
-
-  return longest
+function applyStats(data) {
+  const stats = calculateStats(data.records)
+  data.records = stats.records
+  data.currentStreak = stats.currentStreak
+  data.longestStreak = stats.longestStreak
+  data.totalCalmDays = stats.totalCalmDays
+  data.totalYelledDays = stats.totalYelledDays
+  data.challengeCompleted = stats.challengeCompleted
+  return data
 }
 
 function recordDay(yelled, note) {
   const data = loadData()
   const todayStr = getToday()
+
+  if (!Array.isArray(data.records)) data.records = []
 
   const newRecord = {
     date: todayStr,
@@ -221,27 +247,18 @@ function recordDay(yelled, note) {
     data.records.push(newRecord)
   }
 
-  data.currentStreak = calculateStreak(data.records)
-  data.longestStreak = calculateLongestStreak(data.records)
-  data.totalCalmDays = data.records.filter(r => !r.yelled).length
-  data.totalYelledDays = data.records.filter(r => r.yelled).length
-  data.challengeCompleted = data.currentStreak >= 21 || data.longestStreak >= 21
-
   if (!data.challengeStartDate && !yelled) {
     data.challengeStartDate = todayStr
   }
 
+  applyStats(data)
   saveData(data)
   return data
 }
 
 function refreshData() {
   const data = loadData()
-  data.currentStreak = calculateStreak(data.records)
-  data.longestStreak = calculateLongestStreak(data.records)
-  data.totalCalmDays = data.records.filter(r => !r.yelled).length
-  data.totalYelledDays = data.records.filter(r => r.yelled).length
-  data.challengeCompleted = data.currentStreak >= 21 || data.longestStreak >= 21
+  applyStats(data)
   saveData(data)
   return data
 }
@@ -249,30 +266,28 @@ function refreshData() {
 function getTodayRecord() {
   const data = loadData()
   const todayStr = getToday()
-  return data.records.find(r => r.date === todayStr) || null
+  return (data.records || []).find(r => r.date === todayStr) || null
 }
 
 function getRecordForDate(dateStr) {
   const data = loadData()
-  return data.records.find(r => r.date === dateStr) || null
+  return (data.records || []).find(r => r.date === dateStr) || null
 }
 
 function getLast21Days() {
-  const today = new Date(getToday())
+  const todayKey = getToday()
+  const data = loadData()
+  const byDate = new Map((data.records || []).map(record => [record.date, record]))
   const days = []
 
   for (let i = 20; i >= 0; i--) {
-    const d = new Date(today)
-    d.setDate(d.getDate() - i)
-    const y = d.getFullYear()
-    const m = String(d.getMonth() + 1).padStart(2, '0')
-    const dd = String(d.getDate()).padStart(2, '0')
-    const dateStr = `${y}-${m}-${dd}`
-    const record = getRecordForDate(dateStr)
+    const dateStr = addDays(todayKey, -i)
+    const date = parseDateKey(dateStr)
+    const record = byDate.get(dateStr)
 
     days.push({
       date: dateStr,
-      label: `${d.getMonth() + 1}/${d.getDate()}`,
+      label: `${date.getMonth() + 1}/${date.getDate()}`,
       isToday: i === 0,
       hasRecord: !!record,
       yelled: record ? record.yelled : null
@@ -282,16 +297,18 @@ function getLast21Days() {
   return days
 }
 
-function getCalmRate() {
-  const data = loadData()
-  const total = data.totalCalmDays + data.totalYelledDays
+function getCalmRate(data) {
+  const source = data || loadData()
+  const total = source.totalCalmDays + source.totalYelledDays
   if (total === 0) return 0
-  return Math.round((data.totalCalmDays / total) * 100)
+  return Math.round((source.totalCalmDays / total) * 100)
 }
 
 module.exports = {
   getToday,
   formatDate,
+  calculateStats,
+  normalizeRecords,
   loadData,
   saveData,
   clearAllData,
