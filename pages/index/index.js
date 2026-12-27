@@ -23,6 +23,7 @@ Page({
     pendingYelled: false,
     noteText: '',
     showNoteInput: false,
+    editingToday: false,
 
     // 21天日历
     calendarDays: [],
@@ -44,6 +45,21 @@ Page({
     this.reloadAfterSync()
   },
 
+  onHide() {
+    this.clearConfirmModalTimer()
+  },
+
+  onUnload() {
+    this.clearConfirmModalTimer()
+  },
+
+  clearConfirmModalTimer() {
+    if (this.confirmModalTimer) {
+      clearTimeout(this.confirmModalTimer)
+      this.confirmModalTimer = null
+    }
+  },
+
   reloadAfterSync() {
     const app = getApp()
     if (!app || typeof app.whenSynced !== 'function') return
@@ -54,10 +70,10 @@ Page({
 
   loadAllData() {
     const data = challenge.refreshData()
-    const todayRecord = challenge.getTodayRecord()
-    const calendarDays = challenge.getLast21Days()
+    const todayRecord = challenge.getTodayRecord(data)
+    const calendarDays = challenge.getLast21Days(data)
     const quote = quotes.getDailyQuote()
-    const calmRate = challenge.getCalmRate()
+    const calmRate = challenge.getCalmRate(data)
     const progress = Math.min((data.currentStreak / 21) * 100, 100)
     const remaining = Math.max(21 - data.currentStreak, 0)
     const currentCycleCompleted = data.currentCycleCompleted
@@ -88,27 +104,32 @@ Page({
       checkInQuote: checkInQuote,
       showCheckInQuote: showCheckInQuote,
       progressPercent: progress,
-      daysRemaining: remaining
+      daysRemaining: remaining,
+      editingToday: false
     })
   },
 
   // 选择"没有吼"
   onTapCalm() {
-    this.setData({
-      showConfirm: true,
-      pendingYelled: false,
-      noteText: '',
-      showNoteInput: false
-    })
+    this.openConfirm(false)
   },
 
   // 选择"吼了"
   onTapYelled() {
-    this.setData({
+    this.openConfirm(true)
+  },
+
+  openConfirm(yelled) {
+    const patch = {
       showConfirm: true,
-      pendingYelled: true,
-      noteText: '',
-      showNoteInput: false
+      pendingYelled: yelled
+    }
+    if (!this.data.editingToday) {
+      patch.noteText = ''
+      patch.showNoteInput = false
+    }
+    this.setData({
+      ...patch
     })
   },
 
@@ -132,7 +153,8 @@ Page({
     this.setData({
       showConfirm: false,
       noteText: '',
-      showNoteInput: false
+      showNoteInput: false,
+      editingToday: false
     })
 
     wx.showToast({
@@ -141,8 +163,10 @@ Page({
       duration: 1500
     })
 
-    // 延迟显示鼓励消息
-    setTimeout(() => {
+    // 延迟显示鼓励消息；页面隐藏或卸载时清理，避免弹窗出现在其他页面
+    this.clearConfirmModalTimer()
+    this.confirmModalTimer = setTimeout(() => {
+      this.confirmModalTimer = null
       wx.showModal({
         title: pendingYelled ? '没关系' : '继续加油',
         content: msg,
@@ -152,9 +176,6 @@ Page({
       })
     }, 1800)
 
-    // 打卡后请求订阅消息（每日提醒）
-    this.requestSubscribeMessage()
-
     this.loadAllData()
   },
 
@@ -163,34 +184,20 @@ Page({
     this.setData({
       showConfirm: false,
       noteText: '',
-      showNoteInput: false
+      showNoteInput: false,
+      editingToday: false
     })
   },
 
   // 修改今日记录
   onEditToday() {
+    const todayRecord = challenge.getTodayRecord()
+    if (!todayRecord) return
     this.setData({
-      hasRecordedToday: false
-    })
-  },
-
-  // 请求订阅消息权限（每日打卡提醒）
-  requestSubscribeMessage() {
-    // tmplId 需要在微信公众平台 -> 订阅消息 中配置后获取
-    // 这里使用占位模板ID，实际使用时替换为真实的模板ID
-    const tmplId = 'YOUR_TEMPLATE_ID'
-    if (tmplId === 'YOUR_TEMPLATE_ID') return // 未配置模板时跳过
-
-    wx.requestSubscribeMessage({
-      tmplIds: [tmplId],
-      success(res) {
-        if (res[tmplId] === 'accept') {
-          console.log('用户同意订阅消息')
-        }
-      },
-      fail() {
-        // 用户拒绝或不支持，静默处理
-      }
+      editingToday: true,
+      showConfirm: false,
+      noteText: todayRecord.note || '',
+      showNoteInput: !!todayRecord.note
     })
   }
 })

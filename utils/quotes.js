@@ -100,7 +100,7 @@ function getEncouragementMessage(streak, yelled) {
 // 打卡后获取一条专属鼓励名言
 function getCheckInQuote(yelled) {
   const pool = yelled ? yelledCheckInQuotes : calmCheckInQuotes
-  // 基于当天日期 + 随机因子，确保同一天多次调用返回同一条
+  // 基于当天日期生成固定索引，确保同一天多次调用返回同一条
   const today = new Date()
   const seed = today.getFullYear() * 10000 + (today.getMonth() + 1) * 100 + today.getDate()
   const index = seed % pool.length

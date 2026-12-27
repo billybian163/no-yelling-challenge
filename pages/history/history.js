@@ -449,9 +449,13 @@ Page({
       confirmColor: '#e67e56',
       success: (res) => {
         if (res.confirm) {
+          wx.showLoading({ title: '清除中...', mask: true })
           challenge.clearAllData()
           this.loadRecords()
-          wx.showToast({ title: '已清除', icon: 'success' })
+          challenge.flushCloudSync().then(() => {
+            wx.hideLoading()
+            wx.showToast({ title: '已清除', icon: 'success' })
+          })
         }
       }
     })

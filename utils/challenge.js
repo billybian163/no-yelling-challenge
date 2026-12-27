@@ -431,20 +431,20 @@ function refreshData() {
   return loadData()
 }
 
-function getTodayRecord() {
-  const data = loadData()
+function getTodayRecord(sourceData) {
+  const data = sourceData || loadData()
   const todayStr = getToday()
   return data.records.find(r => r.date === todayStr) || null
 }
 
-function getRecordForDate(dateStr) {
-  const data = loadData()
+function getRecordForDate(dateStr, sourceData) {
+  const data = sourceData || loadData()
   return data.records.find(r => r.date === dateStr) || null
 }
 
-function getLast21Days() {
+function getLast21Days(sourceData) {
   const todayKey = getToday()
-  const data = loadData()
+  const data = sourceData || loadData()
   const byDate = new Map(data.records.map(record => [record.date, record]))
   const days = []
 

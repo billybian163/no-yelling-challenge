@@ -33,7 +33,7 @@
   </view>
 
   <!-- 今日已打卡状态 -->
-  <view class="card text-center" wx:if="{{hasRecordedToday && !showConfirm}}">
+  <view class="card text-center" wx:if="{{hasRecordedToday && !editingToday && !showConfirm}}">
     <text class="done-emoji">{{todayYelled ? '💪' : '🌟'}}</text>
     <text class="text-lg text-bold mb-sm">今日已打卡</text>
     <text class="text-sm text-muted mb-md">{{todayYelled ? '承认自己吼了需要勇气，明天继续加油！' : '太棒了！今天是温柔的一天！'}}</text>
@@ -43,7 +43,7 @@
   </view>
 
   <!-- 打卡后专属鼓励名言 -->
-  <view class="card checkin-quote-card {{todayYelled ? 'checkin-quote-yelled' : 'checkin-quote-calm'}}" wx:if="{{showCheckInQuote && hasRecordedToday && !showConfirm}}">
+  <view class="card checkin-quote-card {{todayYelled ? 'checkin-quote-yelled' : 'checkin-quote-calm'}}" wx:if="{{showCheckInQuote && hasRecordedToday && !editingToday && !showConfirm}}">
     <view class="checkin-quote-header">
       <text class="checkin-quote-badge">{{todayYelled ? '🌈 明日寄语' : '🌟 今日鼓励'}}</text>
     </view>
@@ -52,8 +52,8 @@
   </view>
 
   <!-- 今日打卡选择 -->
-  <view class="card" wx:if="{{!hasRecordedToday && !showConfirm}}">
-    <text class="text-lg text-bold text-center mb-sm">今天的表现</text>
+  <view class="card" wx:if="{{(!hasRecordedToday || editingToday) && !showConfirm}}">
+    <text class="text-lg text-bold text-center mb-sm">{{editingToday ? '修改今日记录' : '今天的表现'}}</text>
     <text class="text-sm text-muted text-center mb-lg">今天有没有吼孩子呢？诚实记录，才是改变的开始</text>
     <view class="choice-row">
       <view class="choice-btn choice-calm" bindtap="onTapCalm">
