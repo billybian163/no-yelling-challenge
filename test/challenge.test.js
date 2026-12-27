@@ -1,5 +1,6 @@
 const test = require('node:test')
 const assert = require('node:assert/strict')
+const { addDays } = require('../utils/date.js')
 
 function loadChallenge(records) {
   const store = {
@@ -112,4 +113,33 @@ test('重复日期只保留时间更新的记录', () => {
   assert.equal(records.length, 1)
   assert.equal(records[0].yelled, false)
   assert.equal(records[0].note, 'new')
+})
+
+test('完成 21 天后区分当前周期完成与历史曾完成', () => {
+  const { challenge } = loadChallenge()
+  const records = Array.from({ length: 21 }, (_, index) => ({
+    date: addDays('2025-01-01', index),
+    yelled: false,
+    timestamp: index + 1
+  }))
+  const completed = challenge.calculateStats(records, '2025-01-21')
+  assert.equal(completed.currentCycleCompleted, true)
+  assert.equal(completed.everCompleted, true)
+  assert.equal(completed.challengeCompleted, true)
+
+  const relapsed = challenge.calculateStats(
+    [...records, { date: '2025-01-22', yelled: true, timestamp: 100 }],
+    '2025-01-22'
+  )
+  assert.equal(relapsed.currentStreak, 0)
+  assert.equal(relapsed.longestStreak, 21)
+  assert.equal(relapsed.currentCycleCompleted, false)
+  assert.equal(relapsed.everCompleted, true)
+  assert.equal(relapsed.challengeCompleted, true)
+})
+
+test('第一天就记录吼了也会设置 challengeStartDate', () => {
+  const { challenge, store } = loadChallenge()
+  challenge.recordDay(true, '')
+  assert.equal(store.challengeData.challengeStartDate, challenge.getToday())
 })

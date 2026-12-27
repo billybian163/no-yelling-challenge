@@ -17,10 +17,10 @@
   </view>
 
   <!-- 连续天数卡片 -->
-  <view class="streak-card {{challengeCompleted ? 'streak-complete' : ''}}" wx:if="{{hasRecords || hasRecordedToday}}">
+  <view class="streak-card {{currentCycleCompleted ? 'streak-complete' : ''}}" wx:if="{{hasRecords || hasRecordedToday}}">
     <view class="streak-header">
-      <text class="streak-icon" wx:if="{{!challengeCompleted}}">🔥</text>
-      <text class="streak-label">{{challengeCompleted ? '🏆 挑战完成！' : '当前连续天数'}}</text>
+      <text class="streak-icon" wx:if="{{!currentCycleCompleted}}">🔥</text>
+      <text class="streak-label">{{currentCycleCompleted ? '🏆 挑战完成！' : '当前连续天数'}}</text>
     </view>
     <view class="streak-numbers">
       <text class="streak-value">{{currentStreak}}</text>
@@ -29,7 +29,7 @@
     <view class="progress-bar">
       <view class="progress-fill" style="width: {{progressPercent}}%"></view>
     </view>
-    <text class="streak-hint">{{challengeCompleted ? '你已经成功养成不吼孩子的好习惯！' : '还差 ' + daysRemaining + ' 天完成挑战'}}</text>
+    <text class="streak-hint">{{currentCycleCompleted ? '你已经连续21天没有吼孩子，太棒了！' : (everCompleted ? '你曾完成21天挑战，当前连续天数已重新开始积累' : '还差 ' + daysRemaining + ' 天完成挑战')}}</text>
   </view>
 
   <!-- 今日已打卡状态 -->
