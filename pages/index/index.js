@@ -39,6 +39,15 @@ Page({
 
   onShow() {
     this.loadAllData()
+    this.reloadAfterSync()
+  },
+
+  reloadAfterSync() {
+    const app = getApp()
+    if (!app || typeof app.whenSynced !== 'function') return
+    app.whenSynced().then(changed => {
+      if (changed) this.loadAllData()
+    })
   },
 
   loadAllData() {
