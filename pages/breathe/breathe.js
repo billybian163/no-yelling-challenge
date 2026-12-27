@@ -1,3 +1,7 @@
+const INHALE_MS = 4000
+const HOLD_MS = 7000
+const EXHALE_MS = 8000
+
 Page({
   data: {
     // 呼吸状态
@@ -5,7 +9,6 @@ Page({
     phaseText: '准备开始',
     phaseSubText: '点击开始深呼吸',
     circleScale: 0.6,
-    timer: null,
     roundCount: 0,
     totalRounds: 3,
     isRunning: false,
@@ -28,8 +31,17 @@ Page({
     this.randomTip()
   },
 
+  onHide() {
+    // 呼吸页是 tabBar 页面，切走时不会触发 onUnload，必须在这里停止计时和振动
+    if (this.data.isRunning) {
+      this.stopBreathing()
+    } else {
+      this.clearTimer()
+    }
+  },
+
   onUnload() {
-    this.stopBreathing()
+    this.clearTimer()
   },
 
   // 随机获取冷静话术
@@ -46,20 +58,20 @@ Page({
       return
     }
 
+    this.clearTimer()
     this.setData({
       isRunning: true,
       roundCount: 0,
       showTips: false
     })
 
-    this.runBreathCycle()
+    this.runBreathCycle(0)
   },
 
-  // 运行一轮呼吸循环（4-7-8）
-  runBreathCycle() {
-    const { roundCount, totalRounds } = this.data
-
-    if (roundCount >= totalRounds) {
+  // 运行一轮呼吸循环（4-7-8），显式传入轮次避免依赖异步 setData 后的 data
+  runBreathCycle(round) {
+    if (!this.data.isRunning) return
+    if (round >= this.data.totalRounds) {
       this.finishBreathing()
       return
     }
@@ -72,9 +84,10 @@ Page({
       circleScale: 1
     })
 
-    wx.vibrateShort({ type: 'light' }).catch(() => {})
+    this.vibrate('light')
 
-    this.data.timer = setTimeout(() => {
+    this.timer = setTimeout(() => {
+      if (!this.data.isRunning) return
       // 屏息 7秒
       this.setData({
         phase: 'hold',
@@ -83,7 +96,8 @@ Page({
         circleScale: 1
       })
 
-      this.data.timer = setTimeout(() => {
+      this.timer = setTimeout(() => {
+        if (!this.data.isRunning) return
         // 呼气 8秒
         this.setData({
           phase: 'exhale',
@@ -92,18 +106,21 @@ Page({
           circleScale: 0.6
         })
 
-        wx.vibrateShort({ type: 'light' }).catch(() => {})
+        this.vibrate('light')
 
-        this.data.timer = setTimeout(() => {
-          this.setData({ roundCount: roundCount + 1 })
-          this.runBreathCycle()
-        }, 8000)
-      }, 7000)
-    }, 4000)
+        this.timer = setTimeout(() => {
+          if (!this.data.isRunning) return
+          const nextRound = round + 1
+          this.setData({ roundCount: nextRound })
+          this.runBreathCycle(nextRound)
+        }, EXHALE_MS)
+      }, HOLD_MS)
+    }, INHALE_MS)
   },
 
   // 呼吸完成
   finishBreathing() {
+    this.clearTimer()
     this.randomTip()
     this.setData({
       phase: 'done',
@@ -114,14 +131,12 @@ Page({
       showTips: true
     })
 
-    wx.vibrateShort({ type: 'heavy' }).catch(() => {})
+    this.vibrate('heavy')
   },
 
   // 停止呼吸
   stopBreathing() {
-    if (this.data.timer) {
-      clearTimeout(this.data.timer)
-    }
+    this.clearTimer()
     this.setData({
       phase: 'idle',
       phaseText: '准备开始',
@@ -133,8 +148,28 @@ Page({
     })
   },
 
+  clearTimer() {
+    if (this.timer) {
+      clearTimeout(this.timer)
+      this.timer = null
+    }
+  },
+
+  vibrate(type) {
+    if (typeof wx.vibrateShort !== 'function') return
+    try {
+      wx.vibrateShort({ type, fail: () => {} })
+    } catch (e) {
+      // 部分旧基础库不支持震动参数，静默忽略
+    }
+  },
+
   // 切换话术
   onNextTip() {
     this.randomTip()
+  },
+
+  onGoCheckIn() {
+    wx.switchTab({ url: '/pages/index/index' })
   }
 })

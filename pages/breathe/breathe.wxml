@@ -35,6 +35,9 @@
     <view class="action-btn {{isRunning ? 'btn-stop' : 'btn-start'}}" bindtap="onStartBreathing">
       <text>{{isRunning ? '停止' : (phase === 'done' ? '再来一次' : '开始深呼吸')}}</text>
     </view>
+    <view class="checkin-link" wx:if="{{phase === 'done'}}" bindtap="onGoCheckIn">
+      <text>去记录今天的表现 →</text>
+    </view>
   </view>
 
   <!-- 冷静话术卡片 -->
