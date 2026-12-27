@@ -1,4 +1,5 @@
 const challenge = require('../../utils/challenge.js')
+const { getWeeklyStats } = require('../../utils/weekly.js')
 
 Page({
   data: {
@@ -52,7 +53,7 @@ Page({
 
   loadRecords() {
     const data = challenge.refreshData()
-    const calmRate = challenge.getCalmRate()
+    const calmRate = challenge.getCalmRate(data)
 
     const sorted = data.records.slice().sort(
       (a, b) => new Date(b.date).getTime() - new Date(a.date).getTime()
@@ -80,10 +81,10 @@ Page({
 
   onGenerateReport() {
     const data = challenge.loadData()
-    const weeklyData = this.getWeeklyStats(data.records)
+    const weeklyData = getWeeklyStats(data.records)
 
     if (weeklyData.totalDays === 0) {
-      wx.showToast({ title: '本周暂无记录', icon: 'none' })
+      wx.showToast({ title: '近7天暂无记录', icon: 'none' })
       return
     }
 
@@ -93,53 +94,6 @@ Page({
     setTimeout(() => {
       this.drawPoster(weeklyData)
     }, 300)
-  },
-
-  getWeeklyStats(records) {
-    const today = new Date()
-    const weekAgo = new Date(today)
-    weekAgo.setDate(weekAgo.getDate() - 6)
-
-    const weekRecords = []
-    for (let i = 0; i < 7; i++) {
-      const d = new Date(weekAgo)
-      d.setDate(d.getDate() + i)
-      const dateStr = this.formatDateStr(d)
-      const record = records.find(r => r.date === dateStr)
-      weekRecords.push({
-        date: dateStr,
-        weekday: ['日', '一', '二', '三', '四', '五', '六'][d.getDay()],
-        dayNum: d.getDate(),
-        hasRecord: !!record,
-        yelled: record ? record.yelled : null
-      })
-    }
-
-    const recorded = weekRecords.filter(r => r.hasRecord)
-    const calmDays = recorded.filter(r => !r.yelled).length
-    const yelledDays = recorded.filter(r => r.yelled).length
-    const totalDays = recorded.length
-    const calmRate = totalDays > 0 ? Math.round((calmDays / totalDays) * 100) : 0
-
-    let encouragement = ''
-    if (calmRate === 100) encouragement = '完美的一周！你是孩子最温柔的港湾'
-    else if (calmRate >= 80) encouragement = '非常棒！温柔已经成为你的习惯'
-    else if (calmRate >= 60) encouragement = '继续加油！每一次克制都是成长'
-    else if (calmRate >= 40) encouragement = '不要气馁，改变需要时间和勇气'
-    else encouragement = '新的一周，新的开始！你可以的'
-
-    const startStr = `${weekAgo.getMonth() + 1}月${weekAgo.getDate()}日`
-    const endStr = `${today.getMonth() + 1}月${today.getDate()}日`
-    const dateRange = `${startStr} - ${endStr}`
-
-    return { weekRecords, calmDays, yelledDays, totalDays, calmRate, encouragement, dateRange }
-  },
-
-  formatDateStr(date) {
-    const y = date.getFullYear()
-    const m = String(date.getMonth() + 1).padStart(2, '0')
-    const d = String(date.getDate()).padStart(2, '0')
-    return `${y}-${m}-${d}`
   },
 
   drawPoster(weeklyData) {
@@ -185,7 +139,7 @@ Page({
         ctx.fillStyle = '#2e7d32'
         ctx.font = 'bold 36px sans-serif'
         ctx.textAlign = 'center'
-        ctx.fillText('不吼孩子 · 情绪周报', width / 2, 70)
+        ctx.fillText('不吼孩子 · 近7天情绪周报', width / 2, 70)
 
         ctx.fillStyle = '#666'
         ctx.font = '20px sans-serif'
@@ -215,7 +169,7 @@ Page({
         ctx.fillText(weeklyData.calmRate + '%', 40 + colWidth * 1.5, cardY + 30)
         ctx.fillStyle = '#888'
         ctx.font = '18px sans-serif'
-        ctx.fillText('温柔率', 40 + colWidth * 1.5, cardY + 65)
+        ctx.fillText('7天温柔率', 40 + colWidth * 1.5, cardY + 65)
 
         ctx.fillStyle = '#ff8f00'
         ctx.font = 'bold 48px sans-serif'
@@ -229,7 +183,7 @@ Page({
         ctx.fillStyle = '#333'
         ctx.font = 'bold 22px sans-serif'
         ctx.textAlign = 'left'
-        ctx.fillText('本周记录', 50, calY)
+        ctx.fillText('近7天记录', 50, calY)
 
         const dotStartX = 50
         const dotSpacing = (width - 100) / 7
@@ -259,6 +213,7 @@ Page({
           ctx.fillStyle = '#999'
           ctx.font = '16px sans-serif'
           ctx.fillText('周' + day.weekday, cx, dotY + 55)
+          ctx.fillText(day.dayNum + '日', cx, dotY + 75)
         })
 
         // ===== 鼓励语卡片 =====
@@ -277,7 +232,7 @@ Page({
         ctx.fillStyle = '#333'
         ctx.font = 'bold 20px sans-serif'
         ctx.textAlign = 'left'
-        ctx.fillText('温柔率进度', 50, barY)
+        ctx.fillText('7天温柔率进度', 50, barY)
 
         this.drawRoundRect(ctx, 50, barY + 20, width - 100, 24, 12)
         ctx.fillStyle = '#e8e8e8'
